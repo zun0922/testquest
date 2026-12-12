@@ -2085,3 +2085,25 @@ AL編・エンディングは解放条件（FL編27本クリア）に到達で�
   **zip は `.gitignore` の `presentations/*.zip` 対象＝コミットしない**（再生成手順をパッケージ内に記載）
 
 **次のアクション：** PR #9 マージ → Cowork でスライド生成 → 受領後に散乱チェック
+
+## 2026-12-12（追記77）
+
+### 社内資料「Playwright テスト自動化ガイド」作成／CI の E2E レポート未保存を修正／test-automation.skill v1.3
+
+**社内資料**：Claude Docs で「Playwright テスト自動化ガイド」を作成（読者＝ほぼ未経験・TestQuest の実例＋汎用化・AI協働を独立章）。
+
+**CI の E2E レポートが一度も保存されていなかった**（PO「レポート設定を確かめて」で発見）
+- 原因＝`playwright.config.ts` の reporter が `list` のみで `playwright-report/` が作られず、
+  ci.yml の upload は「No files were found」の**警告だけでジョブは成功扱い**（Run 63 で確認）
+- 修正＝CI のときだけ `html` を追加（手元は `list` のまま）。わざと失敗する一時テストで
+  スクショ・trace・エラー詳細が入ることを確認 → PR #10 → **Run 64 で artifact 257KB 保存を確認**（PO がダウンロードしSHA-256一致）→ マージ `b93f853`
+- 教訓＝**チェック項目は実物で確かめる**（test-automation.skill §6 に「レポートが永続化されているか」はあった）
+
+**test-automation.skill v1.2 → v1.3（2026-12-12 PO承認）**：改訂案 `docs/スキル改訂案_test-automation_v0.1.md`（v0.2）
+- PO判断：A＝共通スキルとして改訂／**B＝固有値はルールファイルへ（共通・汎用版には固有値を入れない）**／C＝helpers.ts の原則は維持
+- スキル：§1 人手に残す観点／§2 データ品質の門番／§3 切替の仕掛けの本番無効化・速さの上下限・実寸の重なり判定・演出待ち・画面に出ない状態／§5 CI ひな形の修正／§6 CI 項目は実物で確認・受け入れ基準の先置き 等
+- 新設 `.claude/rules/project/e2e-testing.md`（テスト用フック・実測・門番・閾値・落とし穴）
+- `check-skill-drift.ps1` に test-automation を「意図的な差分」として登録／CLAUDE.md §1・§2 更新
+- **判断 D＝一般化（同日 PO 判断）**：v1.2 から残っていたクロスワード固有の記述（盤面・全マス入力・`VITE_TERMS_CSV_PATH`・`?testpuzzle=N`・`fr-001-top-screen.spec.ts` 等・Vercel・ひらがなの TC 例）を一般名詞に置換し v1.3 に含めた。IME（§3-C）は共通ルール参照の汎用課題として残置。原文はクロスワード側 v1.2 に残る
+
+**次のアクション：** スキル改訂一式のコミット（未コミット）

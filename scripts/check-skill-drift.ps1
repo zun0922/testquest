@@ -42,6 +42,7 @@ $SkillsDir = Join-Path (Split-Path -Parent $ScriptDir) 'skills'
 # variables must not collide with the lowercase tally variables below.
 $IntentionalMap = @{
   'configuration-management.skill' = 'TestQuest adaptation v1.6 (PO approved 2026-07-16)'
+  'test-automation.skill' = 'TestQuest is master v1.3 (PO approved 2026-12-12); reference still v1.2'
 }
 
 # Skills where TestQuest must be a strict SUPERSET of the reference
