@@ -7,7 +7,7 @@ Claude Code がセッション開始時に最初に読み込むファイル。
 
 ## 1. スキルファイルの読み込み（skills/ — クロスワードから引き継ぎ）
 
-**共通スキルの正は本リポジトリ**（`C:\dev\testquest\skills\`・git管理・OneDrive外）＝**PO決定 2026-08-21・宿題A-3**。library方式は採らない（libraryがOneDrive上でskill破損の既往と同じリスクを負うため）。クロスワードとの分岐は `powershell -ExecutionPolicy Bypass -File scripts\check-skill-drift.ps1` で検出（同一11件／意図的派生＝configuration-management／superset＝growth-tracker／固有2件を分類。意図しない差分は exit 1）。
+**共通スキルの正は本リポジトリ**（`C:\dev\testquest\skills\`・git管理・OneDrive外）＝**PO決定 2026-08-21・宿題A-3**。library方式は採らない（libraryがOneDrive上でskill破損の既往と同じリスクを負うため）。クロスワードとの分岐は `powershell -ExecutionPolicy Bypass -File scripts\check-skill-drift.ps1` で検出（同一10件／意図的派生＝configuration-management・test-automation／superset＝growth-tracker／固有2件を分類。意図しない差分は exit 1）。
 
 `.skill` ファイルはZIPアーカイブ。**多くは PowerShell `Compress-Archive` 製でパス区切りがバックスラッシュのため `unzip` は失敗する**（`appears to use backslashes as path separators`。`unzip -p` が通るのは requirements-engineering / self-review / test-planning の3件のみ・2026-08-21実測）。確実な読み方は **`.zip` にコピーしてから `Expand-Archive -Force`**、または `[IO.Compression.ZipFile]::OpenRead()` でエントリ直読み。**PS5.1 の `Get-Content -Raw` は既定でANSI解釈するため、内容確認時は `-Encoding UTF8` を付ける**（付けないと日本語の検索が空振りする）。再パッケージは `.zip` に作って `.skill` へリネーム（`Compress-Archive` は `.skill` 拡張子を拒否する）。
 
@@ -25,7 +25,7 @@ Claude Code がセッション開始時に最初に読み込むファイル。
 - `skills/configuration-management.skill`（**v1.6・TestQuest適合改訂済み 2026-07-16**。ディレクトリ構成のSSOTは本ファイル§7。改訂起案：`docs/スキル適合改訂案_configuration-management_v0.1.md`）
 
 ### 機能テスト・自動化時に参照
-- `skills/test-execution.skill` / `test-automation.skill`
+- `skills/test-execution.skill` / `test-automation.skill`（**v1.3・2026-12-12 PO承認**＝TestQuest の実績を一般化して反映。**共通・汎用版には固有値を書かない**方針＝固有値は `.claude/rules/project/e2e-testing.md`。改訂起案：`docs/スキル改訂案_test-automation_v0.1.md`）
 
 ### 画像アセット制作時に参照（本プロジェクト固有）
 - `skills/image-asset-production.skill`：キャラ立ち絵・背景のAI生成（設計→生成→採用→表情差分→組み込みの判断フロー・落とし穴・サービス検証履歴）。ルールは `.claude/rules/project/image-assets.md`（2026-07-03作成）
@@ -45,7 +45,8 @@ Claude Code がセッション開始時に最初に読み込むファイル。
 │   ├── testing/    VR baseline・テストデータ原則・デプロイ待ち
 │   └── workflow/   Git規約（常時ロード）・ライセンスポリシー
 └── project/   ← このプロジェクト固有（自由に編集）
-    └── image-assets.md   画像アセットの生成・承認・配置ルール（2026-07-03）
+    ├── image-assets.md   画像アセットの生成・承認・配置ルール（2026-07-03）
+    └── e2e-testing.md    E2E・CI・門番テストの固有値（テスト用フック・閾値・落とし穴。2026-12-12）
 ```
 
 - 汎用ルールの改善は library 側を更新 → `sync.ps1 -Target .\testsim` で再配布
