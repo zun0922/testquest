@@ -27,7 +27,7 @@ paths:
 
 ## 構成と実測（2026-12-12 時点）
 
-- E2E：`tests/e2e/` に機能名の spec 9本・**53件**（手元 2並列の CI モードで 1.5分）。`helpers.ts` は無く、操作の関数は各 spec 内
+- E2E：`tests/e2e/` に機能名の spec 9本・**53件**（手元 2並列の CI モードで 1.5分）。共通の画面送りは `tests/e2e/helpers.ts`（`playToResult`＝結果画面まで・上限20秒／`finishEnding`＝エンディング本文を送って閉じる・上限10秒。PR fix/e2e-loop-time-budget で追加）。それ以外の操作の関数は各 spec 内
 - 単体：Vitest **294件**（`src/utils/*.test.ts` に同居）
 - CI：main への push と PR で起動。型 → 実行時依存の脆弱性 → 単体 → E2E。**全体 約2分**（Run 64）
 - レポート：CI のときだけ `list`＋`html`。`playwright-report/` を artifact として7日保存。trace は初回リトライ時、スクショは失敗時のみ
@@ -52,6 +52,8 @@ paths:
 
 - **作業ブランチへ push しただけでは CI は走らない**（トリガーが `push: branches:[main]` と `pull_request`）。PR を作って初めて動く
 - **2026-12-12 まで CI の E2E レポートは一度も保存されていなかった**（reporter が `list` だけで `playwright-report/` が作られず、upload は警告だけ出して成功扱い）。CI の設定は**直近の実行の Artifacts を開いて**確かめる
+- **画面送りのループを固定回数で回すと flaky になる**（2026-12-12・PR の CI Run 66 で ending.spec 6件・voice.spec 1件がリトライで通過）。設問の前の間合い（0.45〜1.6秒）の間もループが回るため、fl-1-01 を結果画面まで進めるのに必要な回数は並列8で25〜34回・単独で36〜37回（速いマシンほど多い）と上限40回に迫っていた。**上限は時間で決め、`helpers.ts` の関数を使う**
+- **リトライで通った成功に注意**：CI は retries=2 のため flaky でも成功表示になる。artifact が急に大きい（Run 64 は257KB、Run 66 は52.9MB）ときはリトライが起きている
 - 本番では `?unlockAll=1` が効かないため、スマホ単体では AL 編・エンディングまで到達できない（手動テストは音声ファイルの聞き比べ・スクリーンショットで代替した）
 
 ## 手動との分担
