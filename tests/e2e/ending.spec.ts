@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { playToResult, finishEnding } from './helpers'
 
 // FR-P2-002 エンディング。要件仕様 v0.2。
 // 到達の記録は「結果画面から戻る」タイミングで行われるため、
@@ -45,20 +46,7 @@ async function playLastScenario(page: Page) {
   await expect(page.getByTestId('screen-select')).toBeVisible()
   await page.getByTestId('scenario-item-fl-1-01').click()
   await expect(page.getByTestId('screen-play')).toBeVisible()
-  for (let i = 0; i < 40; i++) {
-    if (await page.getByTestId('screen-result').isVisible()) break
-    if (await page.getByTestId('feedback-modal').isVisible()) {
-      await page.getByTestId('btn-feedback-close').click()
-      continue
-    }
-    if (await page.getByTestId('choice-btn-0').isVisible()) {
-      await page.getByTestId('choice-btn-0').click()
-      continue
-    }
-    await page.getByTestId('message-window').click()
-    await page.waitForTimeout(120) // 設問の間合い（pacing.ts）を待つ
-  }
-  await expect(page.getByTestId('screen-result')).toBeVisible()
+  await playToResult(page)
 }
 
 test('FL編を全クリアするとエンディングに到達する（知識偏重＝知識の探求者）', async ({ page }) => {
@@ -87,11 +75,7 @@ test('エンディングを読み終えると一覧へ進み、未到達は伏�
   await expect(page.getByTestId('screen-ending')).toBeVisible()
 
   // 最終行まで送る
-  for (let i = 0; i < 20; i++) {
-    if (await page.getByTestId('btn-ending-close').isVisible()) break
-    await page.getByTestId('ending-window').click()
-  }
-  await page.getByTestId('btn-ending-close').click()
+  await finishEnding(page)
 
   await expect(page.getByTestId('screen-ending-list')).toBeVisible()
   await page.screenshot({ path: 'e2e-shots/ending-02-list.png', fullPage: true })
@@ -105,11 +89,7 @@ test('一覧から到達済みのエンディングを再生できる', async ({
   await seedSave(page, { knowledge: 8 })
   await playLastScenario(page)
   await page.getByTestId('btn-back-select').click()
-  for (let i = 0; i < 20; i++) {
-    if (await page.getByTestId('btn-ending-close').isVisible()) break
-    await page.getByTestId('ending-window').click()
-  }
-  await page.getByTestId('btn-ending-close').click()
+  await finishEnding(page)
   await expect(page.getByTestId('screen-ending-list')).toBeVisible()
 
   await page.getByTestId('ending-item-fl-knowledge').click()
@@ -125,25 +105,9 @@ test('選択画面からエンディング一覧に入れる（到達後のみ�
   await expect(page.getByTestId('btn-endings')).toHaveCount(0)
 
   await page.getByTestId('scenario-item-fl-1-01').click()
-  for (let i = 0; i < 40; i++) {
-    if (await page.getByTestId('screen-result').isVisible()) break
-    if (await page.getByTestId('feedback-modal').isVisible()) {
-      await page.getByTestId('btn-feedback-close').click()
-      continue
-    }
-    if (await page.getByTestId('choice-btn-0').isVisible()) {
-      await page.getByTestId('choice-btn-0').click()
-      continue
-    }
-    await page.getByTestId('message-window').click()
-    await page.waitForTimeout(120) // 設問の間合い（pacing.ts）を待つ
-  }
+  await playToResult(page)
   await page.getByTestId('btn-back-select').click()
-  for (let i = 0; i < 20; i++) {
-    if (await page.getByTestId('btn-ending-close').isVisible()) break
-    await page.getByTestId('ending-window').click()
-  }
-  await page.getByTestId('btn-ending-close').click()
+  await finishEnding(page)
   await page.getByTestId('btn-ending-list-back').click()
 
   await expect(page.getByTestId('screen-select')).toBeVisible()

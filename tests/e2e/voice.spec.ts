@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { playToResult } from './helpers'
 
 // FR-P2-006 キャラクターボイス。
 // 最重要は「音声が無くても・OFFでも従来どおり最後までプレイできる」こと（デグレ防止）。
@@ -54,20 +55,7 @@ test('ボイスOFFのままでも結果画面まで到達できる', async ({ pa
   await expect(page.getByTestId('screen-play')).toHaveAttribute('data-voice-state', 'off')
 
   // 最後まで進む（選択→フィードバック→…→結果）
-  for (let i = 0; i < 40; i++) {
-    if (await page.getByTestId('screen-result').isVisible()) break
-    if (await page.getByTestId('feedback-modal').isVisible()) {
-      await page.getByTestId('btn-feedback-close').click()
-      continue
-    }
-    if (await page.getByTestId('choice-btn-0').isVisible()) {
-      await page.getByTestId('choice-btn-0').click()
-      continue
-    }
-    await page.getByTestId('message-window').click()
-    await page.waitForTimeout(120) // 設問の間合い（pacing.ts）を待つ
-  }
-  await expect(page.getByTestId('screen-result')).toBeVisible()
+  await playToResult(page)
 })
 
 // 音声ライブラリの規約はクレジット表記を必須としている（zunko.jp は「アプリの場合は紹介画面などに記載」と明記）。
